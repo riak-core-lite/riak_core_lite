@@ -218,8 +218,9 @@ process_message(?PT_MSG_VERIFY_NODE, ExpectedName,
                          [Peer, Node, node()]),
             exit({error, {wrong_node, Node}})
     end;
-process_message(?PT_MSG_CONFIGURE, MsgData, State) ->
-    ConfProps = binary_to_term(MsgData),
+process_message(?PT_MSG_CONFIGURE,
+                <<131:8, 108:8, _/binary>> = MsgData, State) ->
+    ConfProps = binary_to_term(MsgData, [safe]),
     State#state{vnode_mod =
                     proplists:get_value(vnode_mod, ConfProps),
                 partition = proplists:get_value(partition, ConfProps)};
