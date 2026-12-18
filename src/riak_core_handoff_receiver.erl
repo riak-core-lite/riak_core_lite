@@ -200,9 +200,8 @@ process_message(?PT_MSG_OBJ, MsgData,
     end;
 process_message(?PT_MSG_OLDSYNC, MsgData,
                 State = #state{sock = Socket}) ->
+    VNodeMod = binary_to_existing_atom(MsgData, utf8),
     gen_tcp:send(Socket, <<(?PT_MSG_OLDSYNC):8, "sync">>),
-    <<VNodeModBin/binary>> = MsgData,
-    VNodeMod = binary_to_atom(VNodeModBin, utf8),
     State#state{vnode_mod = VNodeMod};
 process_message(?PT_MSG_SYNC, _MsgData,
                 State = #state{sock = Socket}) ->
