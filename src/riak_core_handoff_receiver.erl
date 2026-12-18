@@ -173,15 +173,17 @@ process_message(?PT_MSG_INIT, MsgData,
             {vnode_pid, VNode}],
     riak_core_handoff_manager:set_recv_data(self(), Data),
     State#state{partition = Partition, vnode = VNode};
-process_message(?PT_MSG_BATCH, MsgData, State) ->
-    lists:foldl(fun (Obj, StateAcc) ->
+process_message(?PT_MSG_BATCH,
+                <<131:8, 108:8, _/binary>> = MsgData, State) ->
+    lists:foldl(fun (Obj, StateAcc) when is_binary(Obj) ->
                         process_message(?PT_MSG_OBJ, Obj, StateAcc)
                 end,
                 State,
-                binary_to_term(MsgData));
+                binary_to_term(MsgData, [safe]));
 process_message(?PT_MSG_OBJ, MsgData,
                 State = #state{vnode = VNode, count = Count,
-                               vnode_timeout_len = VNodeTimeout}) ->
+                               vnode_timeout_len = VNodeTimeout})
+    when is_binary(MsgData) ->
     try riak_core_vnode:handoff_data(VNode,
                                      MsgData,
                                      VNodeTimeout)
