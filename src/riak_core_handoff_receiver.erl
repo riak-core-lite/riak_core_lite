@@ -210,7 +210,7 @@ process_message(?PT_MSG_SYNC, _MsgData,
     State;
 process_message(?PT_MSG_VERIFY_NODE, ExpectedName,
                 State = #state{sock = Socket, peer = Peer}) ->
-    case binary_to_term(ExpectedName) of
+    case decode_node_name(ExpectedName) of
         _Node when _Node =:= node() ->
             gen_tcp:send(Socket, <<(?PT_MSG_VERIFY_NODE):8>>),
             State;
@@ -231,6 +231,15 @@ process_message(_, _MsgData,
     gen_tcp:send(Socket,
                  <<(?PT_MSG_UNKNOWN):8, "unknown_msg">>),
     State.
+
+%% @private
+%% @doc Decode the node name a handoff sender expects us to be.
+-spec decode_node_name(binary()) -> node() | undefined.
+
+decode_node_name(<<131:8, Tag:8, _/binary>> = Bin)
+    when Tag =:= 100; Tag =:= 115; Tag =:= 118; Tag =:= 119 ->
+    try binary_to_term(Bin, [safe]) catch error:badarg -> undefined end;
+decode_node_name(_) -> undefined.
 
 %% @doc Callback for {@link gen_server:cast/2}. Not implemented.
 -spec handle_cast(Msg :: term(),
