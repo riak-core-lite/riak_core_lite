@@ -179,6 +179,12 @@
                                                         {stop, Reason :: term(),
                                                          NewModState :: term()}.
 
+%% @doc
+%% If the security of the interface used for transfers cannot be guaranteed,
+%% then the encode_handoff_item/2, handle_handoff_data/2 functions should
+%% ensure that data from potentially untrusted sources may not crash the vnode
+%% when handled (e.g. due to atom exhaustion on binary_to_term).  Individual
+%% data items may be signed with secrets shared between the cluster members.
 -callback handle_handoff_data(binary(),
                               ModState :: term()) -> {reply,
                                                       ok |

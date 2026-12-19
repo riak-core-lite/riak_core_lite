@@ -225,8 +225,10 @@ process_message(?PT_MSG_CONFIGURE,
     State#state{vnode_mod =
                     proplists:get_value(vnode_mod, ConfProps),
                 partition = proplists:get_value(partition, ConfProps)};
-process_message(_, _MsgData,
+process_message(MsgRef, MsgData,
                 State = #state{sock = Socket}) ->
+    logger:info("Unknown message with reference ~0p length ~w",
+                [MsgRef, byte_size(MsgData)]),
     gen_tcp:send(Socket,
                  <<(?PT_MSG_UNKNOWN):8, "unknown_msg">>),
     State.
