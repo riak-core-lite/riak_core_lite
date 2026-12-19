@@ -131,11 +131,12 @@ handle_info({tcp, Socket, Data}, State) ->
         {'EXIT', Reason} ->
             logger:error("Handoff receiver for partition ~p exited "
                          "abnormally after processing ~p objects "
-                         "from ~p: ~p",
+                         "from ~p: ~P",
                          [State#state.partition,
                           State#state.count,
                           State#state.peer,
-                          Reason]),
+                          Reason,
+                          20]),
             {stop, normal, State};
         NewState when is_record(NewState, state) ->
             inet:setopts(Socket, [{active, once}]),
