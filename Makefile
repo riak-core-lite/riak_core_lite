@@ -2,7 +2,7 @@ PULSE_TESTS = worker_pool_pulse
 COVERPATH = ./_build/test/cover
 REBAR ?= rebar3
 
-.PHONY: deps test docs xref dialyzer format
+.PHONY: deps test docs xref dialyzer
 
 all: compile
 
@@ -38,9 +38,6 @@ proper:
 epc:
 	${REBAR} as epc eunit
 	
-format:
-	${REBAR} format
-
 test: compile
 	${REBAR} eunit
 
